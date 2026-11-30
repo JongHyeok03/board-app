@@ -32,6 +32,14 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: 화면에 버전 번호 넣기 (워크플로 실행 번호 = 버전)
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          SHORT_SHA=${GITHUB_SHA::7}
+          sed -i "s|id=\"version\">[^<]*<|id=\"version\" title=\"commit ${SHORT_SHA}\">v${RUN_NUMBER}<|" frontend/index.html
+          grep -o 'id="version"[^<]*' frontend/index.html
+
       - name: frontend 이미지 빌드 & push
         uses: docker/build-push-action@v6
         with:
@@ -41,6 +49,8 @@ jobs:
 
       - name: k8s 매니페스트의 이미지 태그 갱신 (ArgoCD가 이 변경을 감지)
         run: |
+          # 버전 번호를 넣느라 바뀐 index.html은 되돌림 (레포에는 dev 그대로 두고, 이미지에만 번호가 들어감)
+          git checkout -- frontend/index.html
           sed -i "s|\(image: .*/board-frontend:\).*|\1${GITHUB_SHA}|" k8s/30-frontend.yaml
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

@@ -19,6 +19,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // 글 비밀번호를 BCrypt로 암호화하는 용도 (로그인 기능 없이 암호화 라이브러리만 사용)
+    implementation 'org.springframework.security:spring-security-crypto'
     runtimeOnly 'org.postgresql:postgresql'
 }
 

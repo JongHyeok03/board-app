@@ -19,6 +19,10 @@ spec:
           ports:
             - containerPort: 8080
           env:
+            - name: TZ
+              value: Asia/Seoul
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Duser.timezone=Asia/Seoul"
             - name: DB_HOST
               value: postgres
             - name: DB_PORT
