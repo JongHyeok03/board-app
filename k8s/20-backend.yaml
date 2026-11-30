@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: docker.io/jonghyeok03/board-backend:ac4cd8a9f5162333c5f158ea29eb9ad6c69f68d5
+          image: docker.io/jonghyeok03/board-backend:b6673647d7fa40b62d796c9840939e630de35500
           ports:
             - containerPort: 8080
           env:
