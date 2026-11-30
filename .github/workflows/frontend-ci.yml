@@ -1,0 +1,50 @@
+name: frontend-ci
+
+# frontend/ 가 바뀐 push에서만 실행 (nginx 이미지라 빌드가 빠름)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+
+permissions:
+  contents: write
+
+# backend-ci와 동시에 k8s/ 를 고치지 않도록 한 줄로 세움
+concurrency:
+  group: update-manifests
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    # VM이 ARM(arm64)이라 ARM 러너에서 빌드
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: Docker Buildx 준비
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker Hub 로그인
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: frontend 이미지 빌드 & push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/board-frontend:${{ github.sha }}
+
+      - name: k8s 매니페스트의 이미지 태그 갱신 (ArgoCD가 이 변경을 감지)
+        run: |
+          sed -i "s|\(image: .*/board-frontend:\).*|\1${GITHUB_SHA}|" k8s/30-frontend.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s/
+          git commit -m "deploy(frontend): ${GITHUB_SHA::7}"
+          git pull --rebase origin main
+          git push
