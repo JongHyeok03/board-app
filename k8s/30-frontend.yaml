@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: docker.io/jonghyeok03/board-frontend:b6673647d7fa40b62d796c9840939e630de35500
+          image: docker.io/jonghyeok03/board-frontend:01edf2e6a0ad5ed4d2fdf7e9cef47da421d24ab7
           ports:
             - containerPort: 80
 ---
